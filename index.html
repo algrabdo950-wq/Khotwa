@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#245b46"><title>خُطوة</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="خُطوة تطبيق عربي لمتابعة الصلوات الخمس وعادة يومية مع ملصقات تشجيعية. يعرض مواقيت الصلاة لمدن ليبيا بتوقيت ليبيا. A daily prayer and habit tracker.">
+<style>
+:root{--green:#245b46;--sage:#e8f0e9;--cream:#faf8f2;--text:#26352d;--muted:#758078;--line:#edf0eb}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+.app{width:min(100%,470px);min-height:100vh;margin:auto;padding:23px 19px 105px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.hello{font-size:21px;font-weight:800}.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.logo{color:var(--green);background:var(--sage);border-radius:15px;padding:9px 13px;font-size:18px;font-weight:850}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid #f0f1ed;border-radius:21px;padding:18px;margin-bottom:14px;box-shadow:0 8px 25px #203a2b0c}
+h2{font-size:18px;margin:23px 2px 11px}h3{font-size:16px;margin:0 0 12px}
+select,input{width:100%;border:1px solid #dfe5de;border-radius:12px;background:#fff;padding:12px;color:var(--text);outline-color:var(--green)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line);font-size:14px}
+.row.next{background:var(--sage);color:var(--green);font-weight:800;border-radius:10px}
+.prayer-card{background:var(--green);color:#fff}
+.track{height:8px;background:#ffffff35;border-radius:8px;overflow:hidden;margin:15px 0 8px}
+#progress{height:100%;width:0;background:#e6c575;transition:width .2s}
+.checks{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:15px}
+.checks button{border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:13px;padding:10px 2px;font-size:12px;cursor:pointer}
+.checks button.checked{background:#fff;color:var(--green);font-weight:800}
+.primary,.secondary{border:0;border-radius:14px;padding:12px 14px;font-weight:750;cursor:pointer;margin-top:12px}
+.primary{width:100%;background:var(--green);color:#fff}.primary.done{background:#718a72}
+.secondary{background:var(--sage);color:var(--green)}
+.stickers{display:flex;flex-wrap:wrap;gap:9px}
+.stickers .s{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:var(--sage);font-size:27px}
+.note{background:#f1ead9;color:#665638;border-radius:17px;padding:14px 16px;font-size:13px;line-height:1.8}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,470px);display:flex;justify-content:space-around;background:#fffffff5;border-top:1px solid var(--line);padding:10px 5px calc(10px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--muted);font-size:12px;min-width:65px;cursor:pointer}nav button.active{color:var(--green);font-weight:800}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#193f31;color:#fff;border-radius:12px;padding:10px 15px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}.toast.show{opacity:1}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--cream:#111a15;--text:#e6eee8;--muted:#9fada4;--line:#2b3a31;--sage:#22362a;--green:#2f6e55}
+:root:not([data-theme="light"]) :is(.card:not(.prayer-card),nav,select,input){background:#19251e;color:var(--text);border-color:var(--line)}
+:root:not([data-theme="light"]) :is(.logo,.secondary,.row.next,nav button.active){color:#a9dcc3}}
+:root[data-theme="dark"]{color-scheme:dark;--cream:#111a15;--text:#e6eee8;--muted:#9fada4;--line:#2b3a31;--sage:#22362a;--green:#2f6e55}
+:root[data-theme="dark"] :is(.card:not(.prayer-card),nav,select,input){background:#19251e;color:var(--text);border-color:var(--line)}
+:root[data-theme="dark"] :is(.logo,.secondary,.row.next,nav button.active){color:#a9dcc3}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><div class="hello">السلام عليكم 🌿</div><div class="muted" id="date"></div></div><div class="logo">خُطوة</div></header>
+<section class="page active" id="home">
+ <div class="card"><h3>مواقيت الصلاة في ليبيا</h3>
+  <select id="city" aria-label="مدينتك"></select><div class="muted" id="status"></div><div id="times"></div>
+  <button class="secondary" id="locate">استخدم موقعي</button></div>
+ <div class="card prayer-card"><h3>صلواتك اليوم</h3><div class="track"><div id="progress"></div></div><div id="caption"></div><div class="checks" id="checks"></div></div>
+ <h2>خطوتك اليوم</h2>
+ <div class="card"><b id="habit"></b><div class="muted">خلّها خطوة صغيرة تناسبك، وتقدر تغيّرها من «أهدافي».</div><button class="primary" id="habit-btn"></button></div>
+ <div class="card"><h3>حزمة ملصقات 🎁</h3><p class="muted" id="pack-msg"></p><div class="stickers" id="new"></div></div>
+ <h2>مجموعتي</h2><div class="card"><div class="stickers" id="all"></div></div>
+ <div class="note">إذا ما اكتمل اليوم مثل ما خططت، عادي. سجّل اللي قدرت عليه وابدأ من جديد.</div>
+</section>
+<section class="page" id="journey"><h2>رحلتك</h2><div class="card" id="history"></div></section>
+<section class="page" id="goals"><h2>أهدافي</h2>
+ <div class="card"><h3>خطوة اليوم</h3><input id="habit-input" maxlength="90" placeholder="مثال: أقرأ صفحة بعد صلاة الفجر"><button class="primary" id="save-habit">حفظ الخطوة</button></div>
+ <div class="card"><h3>كيف تنفتح الحزمة؟</h3><p class="muted">تُفتح عند تسجيل الصلوات الخمس وإنجاز خطوتك اليومية. ما فيه خسارة ملصقات إذا ما اكتمل اليوم.</p></div>
+</section>
+<section class="page" id="settings"><h2>الإعدادات</h2>
+ <div class="card"><h3>عن خُطوة</h3><p class="muted">نسخة تجريبية تحفظ بياناتك في متصفح هذا الجهاز. ما فيها حساب أو مزامنة.</p><button class="secondary" id="reset">إعادة ضبط متابعة اليوم</button></div>
+ <div class="card"><h3>المواقيت</h3><p class="muted">تُحسب داخل التطبيق بتوقيت ليبيا، بطريقة الهيئة المصرية (الفجر 19.5° والعشاء 17.5°)، وقد تختلف دقائق عن مسجدك. قارنها بإمساكية الأوقاف.</p></div>
+</section>
+</main>
+<nav aria-label="التنقل"><button class="active" data-page="home">⌂<br>الرئيسية</button><button data-page="journey">◷<br>رحلتي</button><button data-page="goals">✓<br>أهدافي</button><button data-page="settings">⚙<br>الإعدادات</button></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const KEY="khotwa-app-v1",TZ="Africa/Tripoli",DEF="بعد صلاة العشاء: أترك الجوال خارج الغرفة";
+const PRAYERS=["الفجر","الظهر","العصر","المغرب","العشاء"],POOL=["🌿","🌙","⭐","☁️","🌼","🕊️","🍃","✨"];
+const CITIES="طرابلس,32.887,13.191;جنزور,32.817,13.017;تاجوراء,32.882,13.351;القره بوللي,32.750,13.717;الزاوية,32.752,12.728;صرمان,32.757,12.571;صبراتة,32.793,12.488;العجيلات,32.757,12.376;زوارة,32.931,12.082;رقدالين,32.938,11.967;الجميل,32.850,12.050;العزيزية,32.532,13.018;قصر بن غشير,32.683,13.183;ترهونة,32.435,13.633;مسلاتة,32.583,14.033;الخمس,32.649,14.262;زليتن,32.467,14.569;مصراتة,32.375,15.093;تاورغاء,32.000,15.100;بني وليد,31.757,13.990;غريان,32.172,13.020;الأصابعة,32.033,12.867;ككلة,32.067,12.700;يفرن,32.063,12.529;الزنتان,31.931,12.252;الرجبان,31.983,12.133;جادو,31.953,12.026;الرحيبات,31.983,11.817;نالوت,31.868,10.981;كاباو,31.850,11.317;وازن,31.950,10.667;مزدة,31.445,12.980;القريات,30.383,13.583;الشويرف,29.983,14.267;غدامس,30.133,9.500;درج,30.150,10.450;سرت,31.205,16.589;هراوة,31.033,17.367;بن جواد,30.800,18.083;السدرة,30.633,18.350;راس لانوف,30.500,18.567;البريقة,30.406,19.574;أجدابيا,30.755,20.226;بنغازي,32.117,20.067;قمينس,31.650,20.017;سلوق,31.667,20.250;الأبيار,32.183,20.600;توكرة,32.533,20.567;المرج,32.487,20.834;البيضاء,32.763,21.755;شحات,32.828,21.858;سوسة,32.900,21.967;مسة,32.767,21.617;القبة,32.767,22.250;القيقب,32.700,22.050;درنة,32.767,22.637;طبرق,32.084,23.976;البردي,31.750,25.083;امساعد,31.583,25.050;الجغبوب,29.742,24.517;جالو,29.033,21.550;أوجلة,29.108,21.287;إجخرة,29.067,21.750;مرادة,29.233,19.217;تازربو,25.667,21.000;الكفرة,24.183,23.283;ربيانة,24.217,21.983;العوينات,21.950,24.950;هون,29.127,15.948;ودان,29.161,16.139;سوكنة,29.067,15.783;زلة,28.550,17.583;الفقهاء,27.817,16.367;سبها,27.038,14.428;براك الشاطئ,27.533,14.283;أدري,27.450,13.150;أوباري,26.590,12.775;جرمة,26.533,13.067;غات,24.965,10.173;مرزق,25.915,13.918;تراغن,25.950,14.433;أم الأرانب,26.133,14.750;زويلة,26.183,15.117;القطرون,24.933,14.633;تمنهنت,27.250,14.633;سمنو,27.283,14.883"
+.split(";").map(x=>{const[name,a,o]=x.split(",");return{name,lat:+a,lng:+o}});
+const $=s=>document.querySelector(s);
+const dateKey=()=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+let today=dateKey(),geo=null,timer;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+const day=()=>(data.days??={})[today]??={prayers:{},habitDone:false,packClaimed:false,newStickers:[]};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>t.classList.remove("show"),2100)}
+function prayerTimes(lat,lng){
+ const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R);
+ const d=Date.parse(today+"T10:00:00Z")/86400000+2440587.5-2451545;
+ const g=357.529+.98560028*d,q=280.459+.98564736*d,L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-.00000036*d;
+ let eqt=((q/15-Math.atan2(cos(e)*sin(L),cos(L))/R/15)%24+24)%24;if(eqt>12)eqt-=24;
+ const dec=Math.asin(sin(e)*sin(L))/R,noon=14-lng/15-eqt;
+ const arc=a=>Math.acos((-sin(a)-sin(lat)*sin(dec))/(cos(lat)*cos(dec)))/R/15;
+ const asr=-Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*R)))/R;
+ return[["الفجر",noon-arc(19.5)],["الشروق",noon-arc(.833)],["الظهر",noon],["العصر",noon+arc(asr)],["المغرب",noon+arc(.833)],["العشاء",noon+arc(17.5)]].map(([name,h])=>({name,min:Math.round(h*60)}));
+}
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function renderTimes(){
+ const c=geo||CITIES.find(x=>x.name===data.city)||CITIES[0];
+ const now=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+ const[h,m]=now.split(":").map(Number),list=prayerTimes(c.lat,c.lng);
+ const next=list.find(t=>t.name!=="الشروق"&&t.min>h*60+m);
+ $("#status").textContent=`مواقيت ${c.name} · الساعة ${now} بتوقيت ليبيا`;
+ $("#times").innerHTML=list.map(t=>`<div class="row${t===next?" next":""}"><span>${t.name}</span><b>${hm(t.min)}</b></div>`).join("");
+}
+function render(){
+ const d=day();
+ $("#date").textContent=new Intl.DateTimeFormat("ar-LY",{timeZone:TZ,weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(new Date());
+ $("#checks").replaceChildren(...PRAYERS.map(n=>{const b=document.createElement("button");b.textContent=d.prayers[n]?n+" ✓":n;b.className=d.prayers[n]?"checked":"";b.onclick=()=>{d.prayers[n]=!d.prayers[n];update()};return b}));
+ const count=PRAYERS.filter(n=>d.prayers[n]).length;
+ $("#progress").style.width=count*20+"%";$("#caption").textContent=`سجّلت ${count} من 5`;
+ $("#habit").textContent=data.habit||DEF;
+ $("#habit-btn").textContent=d.habitDone?"تم تسجيل خطوتك ✓":"تمّت خطوتي";$("#habit-btn").classList.toggle("done",d.habitDone);
+ const icons=a=>a.map(x=>`<span class="s">${x}</span>`).join("");
+ $("#pack-msg").textContent=d.packClaimed?"حزمتك انفتحت، هذه ملصقات اليوم:":"سجّل الصلوات الخمس وأنجز خطوتك لفتح الحزمة.";
+ $("#new").innerHTML=icons(d.newStickers);
+ $("#all").innerHTML=data.stickers?.length?icons(data.stickers):'<span class="muted">ملصقاتك بتظهر هنا بعد أول حزمة.</span>';
+ $("#history").replaceChildren(...Object.entries(data.days).sort(([a],[b])=>b.localeCompare(a)).map(([k,v])=>{const r=document.createElement("div");r.className="row";r.textContent=`${k} · ${PRAYERS.filter(n=>v.prayers?.[n]).length}/5 صلوات · ${v.habitDone?"الخطوة تمت":"الخطوة غير مسجلة"}`;return r}));
+}
+function update(){
+ const d=day();
+ if(!d.packClaimed&&d.habitDone&&PRAYERS.every(n=>d.prayers[n])){d.packClaimed=true;d.newStickers=[0,1,2].map(()=>POOL[Math.floor(Math.random()*POOL.length)]);(data.stickers??=[]).push(...d.newStickers);toast("اكتملت متابعة اليوم! انفتحت حزمة 🎁")}
+ save();render();
+}
+[...CITIES].sort((a,b)=>a.name.localeCompare(b.name,"ar")).forEach(c=>$("#city").add(new Option(c.name,c.name)));
+$("#city").value=data.city||CITIES[0].name;
+$("#city").onchange=e=>{data.city=e.target.value;geo=null;save();renderTimes()};
+$("#locate").onclick=()=>{
+ if(!navigator.geolocation)return toast("متصفحك لا يدعم تحديد الموقع");
+ navigator.geolocation.getCurrentPosition(({coords:{latitude:lat,longitude:lng}})=>{
+  if(lat<19||lat>34||lng<9||lng>26)return toast("موقعك خارج ليبيا، اختر مدينة");
+  geo={name:"موقعك",lat,lng};renderTimes()},()=>toast("ما حصلنا على إذن الموقع، اختر مدينتك"),{timeout:12000});
+};
+$("#habit-btn").onclick=()=>{day().habitDone=!day().habitDone;update()};
+$("#save-habit").onclick=()=>{const v=$("#habit-input").value.trim();if(!v)return toast("اكتب خطوتك أولاً");data.habit=v;update();toast("انحفظت خطوتك")};
+$("#reset").onclick=()=>{const d=day();d.prayers={};d.habitDone=false;update();toast("تمت إعادة متابعة اليوم")};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button,.page").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");$("#"+b.dataset.page).classList.add("active");
+ if(b.dataset.page==="goals")$("#habit-input").value=data.habit||DEF;
+});
+setInterval(()=>{if(dateKey()!==today){today=dateKey();render()}renderTimes()},30000);
+day();render();renderTimes();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
